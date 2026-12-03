@@ -10,3 +10,4 @@ test('blocked room rejected',()=>assert.equal(check('B202',at('08:00'),30,now).a
 test('adjacent intervals accepted',()=>{assert.equal(check('A101',at('09:30'),30,now).available,true);assert.equal(check('A101',at('11:00'),30,now).available,true);});
 test('past start rejected',()=>assert.equal(check('A101',now,30,now).available,false));
 test('bookings unchanged',()=>{const before=JSON.stringify(bookings);check('A101',at('08:00'),121,now);check('A101',at('10:30'),30,now);assert.equal(JSON.stringify(bookings),before);});
+test('121 minutes rejected with clear limit',()=>{const r=check('A101',at('08:00'),121,now);assert.equal(r.available,false);assert.equal(r.message,'Duration must be greater than 0 and no more than 120 minutes.');});
