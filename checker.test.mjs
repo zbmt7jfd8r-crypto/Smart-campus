@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {checkAvailability as check,bookings} from './checker.mjs';
+const now=Date.parse('2034-12-31T00:00:00Z');
+const at=h=>Date.parse('2035-01-01T'+h+':00Z');
+test('zero duration rejected',()=>assert.equal(check('A101',at('08:00'),0,now).available,false));
+test('120 minutes accepted',()=>assert.equal(check('A101',at('08:00'),120,now).available,true));
+test('overlap rejected',()=>assert.equal(check('A101',at('10:30'),30,now).available,false));
+test('blocked room rejected',()=>assert.equal(check('B202',at('08:00'),30,now).available,false));
+test('adjacent intervals accepted',()=>{assert.equal(check('A101',at('09:30'),30,now).available,true);assert.equal(check('A101',at('11:00'),30,now).available,true);});
+test('past start rejected',()=>assert.equal(check('A101',now,30,now).available,false));
+test('bookings unchanged',()=>{const before=JSON.stringify(bookings);check('A101',at('08:00'),121,now);check('A101',at('10:30'),30,now);assert.equal(JSON.stringify(bookings),before);});
